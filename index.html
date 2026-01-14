@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer Fix - Цогц Систем 2026</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        
+        :root {
+            --primary-color: #00dbde;
+            --secondary-color: #fc00ff;
+            --dark-bg: #0f2027;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s ease; }
+        
+        body {
+            margin: 0; font-family: 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white; overflow-x: hidden; min-height: 100vh;
+        }
+
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(0, 219, 222, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(0, 219, 222, 0); } 100% { box-shadow: 0 0 0 0 rgba(0, 219, 222, 0); } }
+
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 40px; background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(15px); position: sticky; top: 0; z-index: 1000;
+            border-bottom: 2px solid var(--primary-color);
+        }
+        
+        .logo { 
+            font-size: 26px; font-weight: 800; color: var(--primary-color); cursor: pointer; 
+            text-shadow: 0 0 10px rgba(0, 219, 222, 0.5);
+        }
+        
+        nav { display: flex; align-items: center; }
+        nav a { color: white; margin-left: 20px; text-decoration: none; font-weight: 500; cursor: pointer; position: relative; }
+        nav a:after { content: ''; position: absolute; width: 0; height: 2px; bottom: -5px; left: 0; background: var(--primary-color); transition: 0.3s; }
+        nav a:hover:after { width: 100%; }
+        nav a:hover { color: var(--primary-color); }
+
+        .logout-btn {
+            background: linear-gradient(45deg, #ff4b2b, #ff416c);
+            color: white; padding: 10px 20px; border-radius: 50px;
+            margin-left: 20px; display: none; border: none; font-weight: 600;
+        }
+
+        .social { position: fixed; left: 20px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 15px; z-index: 500; }
+        .social a { color: white; background: var(--glass-bg); width: 45px; height: 45px; border-radius: 12px; display: flex; justify-content: center; align-items: center; text-decoration: none; border: 1px solid rgba(255,255,255,0.1); }
+        .social a:hover { background: var(--primary-color); color: #000; transform: translateX(5px); }
+
+        main { padding: 40px 20px; display: flex; flex-direction: column; align-items: center; }
+
+        /* Login Box */
+        .login-box {
+            width: 450px; padding: 40px; border-radius: 30px; background: var(--glass-bg);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5); backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1); animation: fadeIn 0.8s ease-out;
+        }
+
+        /* Dashboard Global */
+        .dashboard-container {
+            width: 1300px; max-width: 95%; display: none; background: rgba(0,0,0,0.3);
+            padding: 40px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.05);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tabs-menu { display: flex; gap: 15px; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .tabs-menu button {
+            padding: 14px 25px; border: none; border-radius: 15px; background: var(--glass-bg);
+            color: white; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 10px;
+        }
+        .tabs-menu button.active { background: var(--primary-color); color: black; box-shadow: 0 5px 15px rgba(0, 219, 222, 0.4); }
+        .tabs-menu button:hover:not(.active) { background: rgba(255,255,255,0.2); }
+
+        .tab-content { display: none; }
+
+        /* Form elements */
+        input, select, textarea { 
+            width: 100%; padding: 15px; margin: 10px 0; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); 
+            background: rgba(255,255,255,0.05); color: white; outline: none;
+        }
+        input:focus { border-color: var(--primary-color); background: rgba(255,255,255,0.1); }
+        
+        .submit-btn { 
+            width: 100%; padding: 16px; margin-top: 20px; border: none; border-radius: 15px; 
+            background: linear-gradient(90deg, #00dbde, #0072ff); color: white; 
+            font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .submit-btn:hover { transform: scale(1.02); filter: brightness(1.1); }
+
+        /* Table design */
+        .table-container { overflow-x: auto; border-radius: 15px; background: rgba(0,0,0,0.2); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 18px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        th { background: rgba(0, 219, 222, 0.1); color: var(--primary-color); font-weight: 600; }
+        tr:hover { background: rgba(255,255,255,0.02); }
+
+        .badge { padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+        .badge-new { background: rgba(0, 114, 255, 0.2); color: #0072ff; border: 1px solid #0072ff; }
+        .badge-urgent { background: rgba(255, 75, 43, 0.2); color: #ff4b2b; border: 1px solid #ff4b2b; animation: pulse 2s infinite; }
+        .badge-process { background: rgba(243, 156, 18, 0.2); color: #f39c12; border: 1px solid #f39c12; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .chart-box { background: var(--glass-bg); padding: 25px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); }
+
+        /* Status Cards */
+        .stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: var(--glass-bg); padding: 20px; border-radius: 20px; text-align: center; border-left: 4px solid var(--primary-color); }
+        .stat-card h3 { margin: 0; font-size: 28px; }
+        .stat-card p { margin: 5px 0 0; opacity: 0.7; font-size: 14px; }
+
+        footer { background: rgba(0,0,0,0.9); padding: 50px 20px; margin-top: 100px; border-top: 1px solid var(--glass-bg); }
+
+        /* Modals */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 2000; backdrop-filter: blur(10px); }
+        .modal-content { 
+            background: #1a1a1a; margin: 50px auto; padding: 40px; border-radius: 30px; 
+            width: 550px; position: relative; border: 1px solid var(--primary-color);
+            box-shadow: 0 0 50px rgba(0, 219, 222, 0.2);
+        }
+        .close { position: absolute; right: 25px; top: 20px; font-size: 30px; cursor: pointer; color: #aaa; }
+        .close:hover { color: white; }
+
+        /* Utility */
+        .back-link { color: var(--primary-color); text-decoration: none; cursor: pointer; margin-bottom: 20px; display: inline-flex; align-items: center; gap: 8px; }
+        .search-bar { position: relative; margin-bottom: 20px; }
+        .search-bar i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #888; }
+        .search-bar input { padding-left: 45px; }
+
+        /* Notification */
+        #toast {
+            visibility: hidden; min-width: 250px; background-color: #333; color: #fff; text-align: center;
+            border-radius: 10px; padding: 16px; position: fixed; z-index: 3000; left: 50%; bottom: 30px;
+            transform: translateX(-50%); border-top: 3px solid var(--primary-color);
+        }
+        #toast.show { visibility: visible; animation: fadeIn 0.5s, fadeOut 0.5s 2.5s; }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo" onclick="handleLogoClick()"><i class="fas fa-microchip"></i> COMPUTER FIX</div>
+    <nav id="main-nav">
+        <a onclick="openModal('faqModal')"><i class="fas fa-question-circle"></i> FAQ</a>
+        <a onclick="openModal('guideModal')"><i class="fas fa-lightbulb"></i> Зөвлөмж</a>
+        <a onclick="openModal('helpModal')"><i class="fas fa-headset"></i> Тусламж</a>
+        <button onclick="logout()" id="header-logout" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Гарах</button>
+    </nav>
+</header>
+
+<div class="social">
+    <a href="#" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+    <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
+    <a href="#" title="Live Chat"><i class="fas fa-comments"></i></a>
+</div>
+
+<main>
+    <div class="login-box" id="login-section">
+        <h2 style="text-align: center; margin-bottom: 30px;">Системд нэвтрэх</h2>
+        <div style="margin-bottom: 15px;">
+            <label style="font-size: 14px; opacity: 0.8;">Таны үүрэг:</label>
+            <select id="login-role">
+                <option value="personal">Хувь хүн</option>
+                <option value="company">Байгууллага</option>
+                <option value="admin">Администратор</option>
+                <option value="staff">Инженер/Ажилтан</option>
+            </select>
+        </div>
+        <input type="text" id="username" placeholder="Хэрэглэгчийн нэр эсвэл Имейл">
+        <input type="password" id="password" placeholder="Нууц үг">
+        <button class="submit-btn" onclick="handleLogin()">Нэвтрэх <i class="fas fa-arrow-right"></i></button>
+        <div style="text-align: center; font-size: 14px; margin-top: 25px;">
+            <a onclick="openModal('registerModal')" style="color:var(--primary-color); cursor:pointer; font-weight:600;">Шинээр бүртгүүлэх</a>
+            <span style="margin: 0 10px; opacity: 0.3;">|</span>
+            <a onclick="openModal('forgotModal')" style="color:#aaa; cursor:pointer;">Нууц үг сэргээх</a>
+        </div>
+    </div>
+
+    <div class="dashboard-container" id="admin-dash">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2><i class="fas fa-user-shield"></i> Удирдлагын самбар</h2>
+            <div class="stat-cards" style="margin-bottom: 0;">
+                <div class="stat-card"><h3>24</h3><p>Шинэ хүсэлт</p></div>
+                <div class="stat-card"><h3>156</h3><p>Нийт хэрэглэгч</p></div>
+                <div class="stat-card"><h3>55</h3><p>Захиалга</p></div>
+            </div>
+        </div>
+        
+        <div class="tabs-menu">
+            <button class="active" onclick="showTab('admin', 'admin-req', event)"><i class="fas fa-list"></i> Хүсэлтүүд</button>
+            <button onclick="showTab('admin', 'admin-stats', event)"><i class="fas fa-chart-pie"></i> Дүн шинжилгээ</button>
+            <button onclick="showTab('admin', 'admin-inv', event)"><i class="fas fa-boxes"></i> Агуулах</button>
+            <button onclick="showTab('admin', 'admin-users', event)"><i class="fas fa-users"></i> Хэрэглэгчид</button>
+        </div>
+
+        <div id="admin-req" class="tab-content" style="display:block">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                <h3>Хүлээгдэж буй засварууд</h3>
+                <button onclick="exportData('requests')" style="background:none; color:var(--primary-color); border:1px solid var(--primary-color); padding:5px 15px; border-radius:8px; cursor:pointer;"><i class="fas fa-download"></i> Татах</button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>ID</th><th>Хэрэглэгч</th><th>Төрөл</th><th>Огноо</th><th>Төлөв</th><th>Үйлдэл</th></tr></thead>
+                    <tbody>
+                        <tr><td>#101</td><td>Д.Болд (9911..)</td><td>Hardware</td><td>2026-01-13</td><td><span class="badge badge-new">Шинэ</span></td><td><button class="badge badge-process" onclick="showToast('Ажил хүлээж авлаа')">Зөвшөөрөх</button></td></tr>
+                        <tr><td>#102</td><td>А.Сарнай</td><td>Software</td><td>2026-01-13</td><td><span class="badge badge-urgent">Яаралтай</span></td><td><button class="badge badge-process">Зөвшөөрөх</button></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="admin-stats" class="tab-content">
+            <div class="grid-2">
+                <div class="chart-box"><h4><i class="fas fa-chart-line"></i> Сар бүрийн захиалгын өсөлт</h4><canvas id="growthChart"></canvas></div>
+                <div class="chart-box"><h4><i class="fas fa-star"></i> Үйлчилгээний үнэлгээ</h4><canvas id="ratingChart"></canvas></div>
+            </div>
+        </div>
+
+        <div id="admin-inv" class="tab-content">
+            <div style="display:flex; gap:10px; margin-bottom:20px;">
+                <button class="submit-btn" style="width:auto; margin:0;" onclick="openModal('addInvModal')"><i class="fas fa-plus"></i> Шинэ сэлбэг нэмэх</button>
+                <input type="text" placeholder="Сэлбэг хайх..." style="margin:0; width:300px;">
+            </div>
+            <div class="table-container">
+                <table>
+                    <tr><th>Сэлбэг код</th><th>Нэршил</th><th>Төрөл</th><th>Үлдэгдэл</th><th>Үнэ</th><th>Үйлдэл</th></tr>
+                    <tr><td>#INV-001</td><td>SSD 500GB (Samsung)</td><td>Storage</td><td>15 ш</td><td>185,000₮</td><td><i class="fas fa-edit"></i> <i class="fas fa-trash"></i></td></tr>
+                    <tr><td>#INV-042</td><td>RAM 8GB DDR4</td><td>Memory</td><td><span style="color:#ff4b2b">2 ш</span></td><td>95,000₮</td><td><i class="fas fa-edit"></i> <i class="fas fa-trash"></i></td></tr>
+                </table>
+            </div>
+        </div>
+
+        <div id="admin-users" class="tab-content">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="user-search" placeholder="Хэрэглэгчийн нэр, утас, имейл хаягаар хайх..." onkeyup="filterUsers()">
+            </div>
+            <div class="table-container">
+                <table id="user-table">
+                    <thead><tr><th>Нэр</th><th>Ангилал</th><th>Бүртгүүлсэн огноо</th><th>Имейл</th><th>Үйлдэл</th></tr></thead>
+                    <tbody>
+                        <tr><td>Юнител ХХК</td><td>Байгууллага</td><td>2026-01-10</td><td>contact@unitel.mn</td><td><button class="badge badge-new">Профайл</button></td></tr>
+                        <tr><td>Г.Бат</td><td>Хувь хүн</td><td>2026-01-12</td><td>bat@gmail.com</td><td><button class="badge badge-new">Профайл</button></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-container" id="staff-dash">
+        <h2><i class="fas fa-tools"></i> Инженерийн ажлын талбар</h2>
+        <div class="tabs-menu">
+            <button class="active" onclick="showTab('staff', 'staff-jobs', event)"><i class="fas fa-tasks"></i> Миний ажлууд</button>
+            <button onclick="showTab('staff', 'staff-new-req', event)"><i class="fas fa-plus-circle"></i> Хүсэлт бүртгэх</button>
+        </div>
+        
+        <div id="staff-jobs" class="tab-content" style="display:block">
+            <div class="table-container">
+                <table>
+                    <tr><th>ID</th><th>Ажлын нэр</th><th>Төлөв</th><th>Хэрэглэгчийн утас</th><th>Үйлдэл</th></tr>
+                    <tr><td>#105</td><td>Сүлжээний тохиргоо</td><td><span class="badge badge-urgent">Гүйцэтгэж буй</span></td><td>99111111</td><td><button class="badge badge-new">Дуусгах</button></td></tr>
+                </table>
+            </div>
+        </div>
+
+        <div id="staff-new-req" class="tab-content">
+            <div class="chart-box" style="max-width: 600px;">
+                <h3>Шууд хүсэлт нээх</h3>
+                <label>Хэрэглэгчийн Утас:</label><input type="text" id="staff-uid" placeholder="99******">
+                <label>Гүйцэтгэх инженер:</label><input type="text" value="Одоо нэвтэрсэн ажилтан" disabled>
+                <label>Засварын төрөл:</label>
+                <select id="staff-type"><option>Hardware Repair</option><option>Software/OS</option><option>Network</option></select>
+                <button class="submit-btn" onclick="registerNewStaffRequest()">Системд бүртгэх</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-container" id="user-dash">
+        <h2 id="welcome-msg">Тавтай морил</h2>
+        <div class="tabs-menu">
+            <button class="active" id="tab-btn-order" onclick="showTab('user', 'user-order', event)"><i class="fas fa-pen-fancy"></i> Захиалга өгөх</button>
+            <button id="tab-btn-list" onclick="showTab('user', 'user-list', event)"><i class="fas fa-history"></i> Түүх</button>
+            <button onclick="showTab('user', 'user-booking', event)"><i class="fas fa-calendar-alt"></i> Цаг захиалах</button>
+            <button onclick="showTab('user', 'user-chat', event)"><i class="fas fa-comments"></i> Онлайн чат</button>
+            <button onclick="showTab('user', 'user-profile', event)"><i class="fas fa-user-cog"></i> Миний мэдээлэл</button>
+        </div>
+
+        <div id="user-order" class="tab-content" style="display:block">
+            <div class="grid-2">
+                <div class="chart-box">
+                    <h3>Засвар захиалах</h3>
+                    <label>Гарчиг:</label><input type="text" id="order-title" placeholder="Жишээ: Дэлгэц асахгүй байна">
+                    <label>Төрөл:</label><select id="order-type"><option>Hardware</option><option>Software</option><option>Цэвэрлэгээ</option></select>
+                    <label>Яаралтай эсэх:</label><select id="order-urgent"><option value="Энгийн">Энгийн</option><option value="Яаралтай">Яаралтай (Төлбөртэй)</option></select>
+                    <textarea id="order-desc" placeholder="Асуудлаа дэлгэрэнгүй бичнэ үү..." rows="5"></textarea>
+                    <button class="submit-btn" onclick="submitUserRequest()">Илгээх <i class="fas fa-paper-plane"></i></button>
+                </div>
+                <div style="padding: 20px; background: rgba(0, 219, 222, 0.05); border-radius: 20px;">
+                    <h4><i class="fas fa-info-circle"></i> Санамж</h4>
+                    <ul style="line-height: 2;">
+                        <li>Яаралтай дуудлага 30-60 минутанд очино.</li>
+                        <li>Программ суулгахад баталгаа 14 хоног.</li>
+                        <li>Сэлбэг солиход 3-6 сарын баталгаа өгнө.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="user-list" class="tab-content">
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>ID</th><th>Гарчиг</th><th>Төрөл</th><th>Огноо</th><th>Төлөв</th></tr></thead>
+                    <tbody id="user-requests-table">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="user-chat" class="tab-content">
+            <div id="chat-window" style="height:400px; background:rgba(0,0,0,0.3); border-radius:20px; padding:25px; overflow-y:auto; margin-bottom:20px; border: 1px solid rgba(255,255,255,0.1);">
+                <div style="margin-bottom: 15px;">
+                    <span style="background:var(--primary-color); color:black; padding:8px 15px; border-radius:15px 15px 15px 0; display:inline-block; font-size:14px;">
+                        Сайн байна уу? Танд юугаар туслах вэ?
+                    </span>
+                    <p style="font-size:10px; opacity:0.5; margin-left:5px;">Систем · 10:00</p>
+                </div>
+            </div>
+            <div style="display:flex; gap:15px; align-items: center;">
+                <input type="text" id="chat-input" placeholder="Мессежээ энд бичнэ үү..." style="margin:0;">
+                <button class="submit-btn" style="width:120px; margin:0;" onclick="sendMessage()">Илгээх <i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+
+        <div id="user-profile" class="tab-content">
+            <div class="chart-box" style="max-width: 600px;">
+                <h3>Хувийн мэдээлэл шинэчлэх</h3>
+                <div id="profile-fields"></div>
+                <button class="submit-btn" onclick="showToast('Мэдээлэл хадгалагдлаа!')">Хадгалах</button>
+            </div>
+        </div>
+        
+        <div id="user-booking" class="tab-content">
+            <div class="chart-box" style="max-width: 500px;">
+                <h3>Засварчны цаг товлох</h3>
+                <label>Огноо:</label><input type="date" id="book-date">
+                <label>Цаг:</label><input type="time" id="book-time">
+                <label>Хаяг:</label><textarea id="book-loc" placeholder="Гэрийн эсвэл ажлын хаяг..."></textarea>
+                <button class="submit-btn" onclick="confirmBooking()">Захиалга баталгаажуулах</button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div id="toast">Мэдэгдэл</div>
+
+<footer>
+    <div class="grid-2" style="max-width: 1100px; margin: 0 auto;">
+        <div>
+            <h3 style="color:var(--primary-color)">🖥️ COMPUTER FIX</h3>
+            <p style="opacity:0.7">Бид 2015 оноос хойш бүх төрлийн компьютерийн засвар үйлчилгээг чанарын өндөр түвшинд гүйцэтгэж байна.</p>
+            <div style="display:flex; gap:15px; font-size: 20px; margin-top:20px;">
+                <i class="fab fa-facebook"></i> <i class="fab fa-twitter"></i> <i class="fab fa-youtube"></i>
+            </div>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr;">
+            <div>
+                <h4>Холбоо барих</h4>
+                <p>📞 7700-0000</p>
+                <p>📧 support@fix.mn</p>
+            </div>
+            <div>
+                <h4>Хаяг</h4>
+                <p>Улаанбаатар хот,</p>
+                <p>СБД, 8-р хороо,</p>
+                <p>Мэдээлэл Технологийн Парк</p>
+            </div>
+        </div>
+    </div>
+    <p style="text-align:center; margin-top:50px; opacity:0.3; font-size:12px;">&copy; 2026 COMPUTER FIX MANAGEMENT SYSTEM. VERSION 4.0</p>
+</footer>
+
+<div id="guideModal" class="modal"><div class="modal-content"><span class="close" onclick="closeModal('guideModal')">&times;</span><h2>Зааварчилгаа</h2><p>Манай системийг ашиглан та засварын явцаа 24/7 хянах боломжтой.</p></div></div>
+<div id="faqModal" class="modal"><div class="modal-content"><span class="close" onclick="closeModal('faqModal')">&times;</span><h2>Түгээмэл асуултууд</h2><p><b>Асуулт:</b> Гэрт ирж засах уу?<br><b>Хариулт:</b> болно, дуудлага захиалж болно.</p></div></div>
+<div id="helpModal" class="modal"><div class="modal-content"><span class="close" onclick="closeModal('helpModal')">&times;</span><h2>Тусламж хэрэгтэй юу?</h2><p>Шууд утас: 9999-7777</p></div></div>
+
+<div id="registerModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal('registerModal')">&times;</span>
+        <h2>Шинэ бүртгэл</h2>
+        <input type="text" id="reg-name" placeholder="Овог Нэр">
+        <input type="email" id="reg-email" placeholder="Имейл хаяг">
+        <input type="password" id="reg-pass" placeholder="Нууц үг">
+        <button class="submit-btn" onclick="handleRegister()">Бүртгүүлэх</button>
+    </div>
+</div>
+
+<div id="forgotModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal('forgotModal')">&times;</span>
+        <h2>Нууц үг сэргээх</h2>
+        <p>Имейл хаягаа оруулна уу.</p>
+        <input type="email" id="forgot-email" placeholder="Имейл...">
+        <button class="submit-btn" onclick="handleForgotPasswordSubmit()">Илгээх</button>
+    </div>
+</div>
+
+<script>
+    let requestIdCounter = 200;
+
+    // Toast Мэдэгдэл
+    function showToast(text) {
+        const t = document.getElementById("toast");
+        t.innerText = text;
+        t.className = "show";
+        setTimeout(() => { t.className = t.className.replace("show", ""); }, 3000);
+    }
+
+    // Нэвтрэх
+    function handleLogin() {
+        const role = document.getElementById('login-role').value;
+        const user = document.getElementById('username').value;
+        if(!user) { showToast("Нэвтрэх нэрээ оруулна уу!"); return; }
+
+        document.getElementById('login-section').style.display = 'none';
+        document.getElementById('header-logout').style.display = 'block';
+
+        if(role === 'admin') {
+            document.getElementById('admin-dash').style.display = 'block';
+            renderCharts();
+        } else if(role === 'staff') {
+            document.getElementById('staff-dash').style.display = 'block';
+        } else {
+            document.getElementById('user-dash').style.display = 'block';
+            document.getElementById('welcome-msg').innerText = "Сайн байна уу, " + user + "!";
+            setupUserProfile(role);
+        }
+        showToast("Амжилттай нэвтэрлээ");
+    }
+
+    function logout() {
+        location.reload(); 
+    }
+
+    function showTab(rolePrefix, tabId, event) {
+        const dash = document.getElementById(`${rolePrefix}-dash`);
+        dash.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+        dash.querySelectorAll('.tabs-menu button').forEach(b => b.classList.remove('active'));
+        
+        document.getElementById(tabId).style.display = 'block';
+        if(event) event.currentTarget.classList.add('active');
+    }
+
+    function submitUserRequest() {
+        const title = document.getElementById('order-title').value;
+        const type = document.getElementById('order-type').value;
+        const urgent = document.getElementById('order-urgent').value;
+        if(!title) { showToast("Гарчиг бөглөнө үү!"); return; }
+
+        const table = document.getElementById('user-requests-table');
+        const row = table.insertRow(0);
+        const badgeClass = urgent === 'Яаралтай' ? 'badge-urgent' : 'badge-new';
+        
+        row.innerHTML = `
+            <td>#${requestIdCounter++}</td>
+            <td>${title}</td>
+            <td>${type}</td>
+            <td>2026-01-13</td>
+            <td><span class="badge ${badgeClass}">${urgent}</span></td>
+        `;
+        showToast("Хүсэлт илгээгдлээ");
+        showTab('user', 'user-list');
+        document.getElementById('tab-btn-order').classList.remove('active');
+        document.getElementById('tab-btn-list').classList.add('active');
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('chat-input');
+        if(!input.value) return;
+        const win = document.getElementById('chat-window');
+        const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        
+        win.innerHTML += `
+            <div style="text-align:right; margin-bottom:15px;">
+                <span style="background:rgba(255,255,255,0.1); color:white; padding:8px 15px; border-radius:15px 15px 0 15px; display:inline-block; border:1px solid rgba(255,255,255,0.2);">
+                    ${input.value}
+                </span>
+                <p style="font-size:10px; opacity:0.5;">Та · ${time}</p>
+            </div>
+        `;
+        input.value = '';
+        win.scrollTop = win.scrollHeight;
+    }
+
+    function setupUserProfile(role) {
+        const fields = document.getElementById('profile-fields');
+        if(role === 'personal') {
+            fields.innerHTML = `
+                <label>Овог Нэр:</label><input type="text" value="Д.Бат-Эрдэнэ">
+                <label>Утас:</label><input type="text" value="99112233">
+                <label>Имейл:</label><input type="text" value="bat@gmail.com">
+            `;
+        } else {
+            fields.innerHTML = `
+                <label>Байгууллагын нэр:</label><input type="text" value="Юнител ХХК">
+                <label>Регистр:</label><input type="text" value="2030405">
+                <label>Төлөөлөгчийн нэр:</label><input type="text" value="Г.Саруул">
+            `;
+        }
+    }
+
+    function renderCharts() {
+        const ctx1 = document.getElementById('growthChart').getContext('2d');
+        const ctx2 = document.getElementById('ratingChart').getContext('2d');
+        
+        new Chart(ctx1, {
+            type: 'line',
+            data: {
+                labels: ['11-р сар', '12-р сар', '1-р сар'],
+                datasets: [{ 
+                    label: 'Захиалга', 
+                    data: [45, 80, 120], 
+                    borderColor: '#00dbde', 
+                    backgroundColor: 'rgba(0, 219, 222, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: { plugins: { legend: { display: false } } }
+        });
+
+        new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+                labels: ['Маш сайн', 'Сайн', 'Дунд'],
+                datasets: [{
+                    data: [70, 20, 10],
+                    backgroundColor: ['#00dbde', '#0072ff', '#fc00ff']
+                }]
+            }
+        });
+    }
+
+    function openModal(id) { document.getElementById(id).style.display = 'block'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    window.onclick = function(e) { if(e.target.className === 'modal') e.target.style.display = 'none'; }
+    
+    function handleLogoClick() { if(confirm("Нэвтрэх хэсэг рүү буцах уу?")) logout(); }
+</script>
+
+</body>
+</html>
